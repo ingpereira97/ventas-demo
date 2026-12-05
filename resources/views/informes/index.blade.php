@@ -72,14 +72,39 @@
             </a>
         </div>
 
-        <!-- EXTRA (ESPACIO PARA FUTURO) -->
         <div class="col-md-4">
-            <div class="card shadow-sm border-0 h-100 informe-card bg-secondary text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-chart-line fa-3x mb-3"></i>
-                    <h5>Próximamente</h5>
+            <a href="{{ route('informes.mas-vendidos') }}" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100 informe-card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-trophy fa-3x mb-3 text-warning"></i>
+                        <h5>Productos Más Vendidos</h5>
+                    </div>
                 </div>
-            </div>
+            </a>
+        </div>
+
+        <!-- COBROS E INGRESOS -->
+        <div class="col-md-4">
+            <a href="{{ route('informes.cobros') }}" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100 informe-card text-white" style="background-color: #20c997;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-hand-holding-usd fa-3x mb-3"></i>
+                        <h5 class="fw-bold mb-1">Informe de Cobros</h5>
+                        <small class="text-white-50">Ingresos reales (Efectivo/Banco)</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+       <div class="col-md-4">
+            <a href="{{ route('informes.delivery') }}" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100 informe-card text-white" style="background-color: #fd7e14;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-motorcycle fa-3x mb-3"></i>
+                        <h5 class="fw-bold mb-1">Delivery Apartado</h5>
+                        <small class="text-white" style="opacity: 0.9;">Consultar montos por día, mes o rango de fechas</small>
+                    </div>
+                </div>
+            </a>
         </div>
 
     </div>

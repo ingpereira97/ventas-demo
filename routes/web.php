@@ -12,6 +12,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\InformeController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\HomeController;
 
 
 
@@ -63,6 +64,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/informes/caja', [InformeController::class, 'caja'])->name('informes.caja');
     Route::get('/informes/clientes', [InformeController::class, 'clientes'])->name('informes.clientes');
     Route::get('/buscar-productos', [VentaController::class, 'buscarProductos'])->name('productos.buscar');
+    Route::get('/productos/check-barcode', [ProductoController::class, 'checkBarcode'])->name('productos.checkBarcode');
+   Route::get('/informes/mas-vendidos', [InformeController::class, 'masVendidos'])->name('informes.mas-vendidos'); 
+   Route::get('/informes/cobros', [InformeController::class, 'cobros'])->name('informes.cobros');
+   Route::get('/informes/delivery', [InformeController::class, 'delivery'])->name('informes.delivery');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -82,6 +87,13 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     
 Route::get('/dashboard/export/excel', [DashboardController::class, 'exportExcel'])->name('dashboard.export.excel');
 Route::get('/dashboard/export/pdf', [DashboardController::class, 'exportPDF'])->name('dashboard.export.pdf');
+
+Route::get('/home', [HomeController::class, 'index'])
+    ->name('home');
+    
+    // 🔥 NUEVA RUTA PARA EL GRÁFICO (AJAX)
+Route::get('/home/chart-data', [HomeController::class, 'chartData'])
+    ->name('home.chartData');
     
 
 

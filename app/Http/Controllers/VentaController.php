@@ -45,8 +45,9 @@ public function store(Request $request)
                 ->first();
 
     if (!$caja) {
-        return back()->with('error', 'Debe abrir caja antes de vender.');
-    }
+            return redirect()->route('caja.index')
+                ->with('error', 'La caja está cerrada. Debes abrir antes de realizar una venta.');
+        }
 
     DB::beginTransaction();
 

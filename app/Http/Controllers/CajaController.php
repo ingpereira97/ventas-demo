@@ -23,12 +23,27 @@ class CajaController extends Controller
                     ->first();
 
         $totalVentas = 0;
+        $totalEfectivo = 0;
         $totalEgresos = 0;
         $totalCompras = 0;
         $saldoActual = 0;
 
         if ($caja) {
-            $totalVentas = $caja->total_ventas;
+            // Traemos todos los cobros de esta caja
+           // 🔥 SOLUCIÓN: Buscamos el dinero que entró desde que se abrió esta caja, sin importar la fecha de la venta
+            $cobros = Cobro::whereHas('venta', function ($q) {
+                $q->where('estado', '!=', 'anulada');
+            })
+            ->where('created_at', '>=', $caja->fecha_apertura)
+            ->get();
+;
+            // Total general (Efectivo + Transferencias)
+            $totalVentas = $cobros->sum('monto_aplicado');
+
+            // 🔥 FILTRO INTELIGENTE: Solo sumamos lo pagado en Efectivo
+            $totalEfectivo = $cobros->filter(function ($cobro) {
+                return strtolower($cobro->metodo_pago) === 'efectivo';
+            })->sum('monto_aplicado');
 
             $totalEgresos = $caja->egresos()->sum('monto');
 
@@ -36,13 +51,15 @@ class CajaController extends Controller
                 ->where('descripcion', 'like', 'Compra%')
                 ->sum('monto');
 
-            $saldoActual = $caja->monto_inicial + $totalVentas - $totalEgresos;
+            // 🔥 El saldo actual solo toma en cuenta el EFECTIVO
+            $saldoActual = $caja->monto_inicial + $totalEfectivo - $totalEgresos;
         }
 
         return view('caja.index', compact(
             'caja',
             'ultimaCaja',
             'totalVentas',
+            'totalEfectivo',
             'totalEgresos',
             'totalCompras',
             'saldoActual'
@@ -101,7 +118,8 @@ class CajaController extends Controller
 
         return back()->with('success', 'Egreso registrado.');
     }
-///////////////////////////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////////////////////////////////////////
     public function cerrar(Request $request)
     {
         $request->validate([
@@ -116,7 +134,20 @@ class CajaController extends Controller
             return back()->with('error', 'No hay caja abierta.');
         }
 
-        $esperado = $caja->monto_inicial + $caja->total_ventas - $caja->total_egresos;
+        // 🔥 CALCULAMOS EL EFECTIVO REAL PARA EL CIERRE
+       // 🔥 CALCULAMOS EL EFECTIVO REAL DEL TURNO
+        $cobros = Cobro::whereHas('venta', function ($q) {
+            $q->where('estado', '!=', 'anulada');
+        })
+        ->where('created_at', '>=', $caja->fecha_apertura)
+        ->get();
+
+        $totalEfectivo = $cobros->filter(function ($cobro) {
+            return strtolower($cobro->metodo_pago) === 'efectivo';
+        })->sum('monto_aplicado');
+
+        // Solo sumamos el efectivo al monto inicial para saber cuánto debe haber
+        $esperado = $caja->monto_inicial + $totalEfectivo - $caja->total_egresos;
         $diferencia = $request->monto_cierre - $esperado;
 
         $caja->update([
@@ -133,21 +164,39 @@ class CajaController extends Controller
 
     public function show(Caja $caja)
     {
-        $cobros = Cobro::whereHas('venta', function ($q) use ($caja) {
-            $q->where('caja_id', $caja->id)
-            ->where('estado', '!=', 'anulada'); // 🔥 CLAVE
+        // 🔥 SOLUCIÓN: Historial exacto de lo que entró en ese turno específico
+        $cobros = Cobro::whereHas('venta', function ($q) {
+            $q->where('estado', '!=', 'anulada'); 
+        })
+        ->where('created_at', '>=', $caja->fecha_apertura)
+        ->when($caja->fecha_cierre, function ($q) use ($caja) {
+            return $q->where('created_at', '<=', $caja->fecha_cierre);
         })
         ->with('venta.cliente')
         ->get();
 
         $egresos = $caja->egresos()->get();
-         // Totales
-        $totalVentas = $cobros->sum('monto_aplicado');
+         
+        // 🔥 DESGLOSE INTELIGENTE
+        $totalVentas = $cobros->sum('monto_aplicado'); // Todo lo que ingresó
+        
+        $totalEfectivo = $cobros->filter(function ($cobro) {
+            return strtolower($cobro->metodo_pago) === 'efectivo';
+        })->sum('monto_aplicado');
+
+        $totalTransferencia = $cobros->filter(function ($cobro) {
+            return in_array(strtolower($cobro->metodo_pago), ['transferencia', 'trasnferencia', 'tarjeta']);
+        })->sum('monto_aplicado');
+
         $totalEgresos = $egresos->sum('monto');
+        
         $totalCompras = $egresos->filter(function ($egreso) {
             return str_contains($egreso->descripcion, 'Compra');
         })->sum('monto');
-        $totalEsperado = $caja->monto_inicial + $totalVentas - $totalEgresos;
+        
+        // 🔥 El esperado (Arqueo) solo toma el EFECTIVO
+        $totalEsperado = $caja->monto_inicial + $totalEfectivo - $totalEgresos;
+        
         $diferencia = $caja->monto_cierre - $totalEsperado;
 
         return view('caja.informe', compact(
@@ -155,13 +204,12 @@ class CajaController extends Controller
             'cobros',
             'egresos',
             'totalVentas',
+            'totalEfectivo',
+            'totalTransferencia',
             'totalEgresos',
             'totalCompras',
             'totalEsperado',
             'diferencia'
         ));
-
     }
-
-
 }

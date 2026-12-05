@@ -131,5 +131,18 @@ class ProductoController extends Controller
     
         return redirect()->route('productos.index')->with('success', 'Producto eliminado correctamente.');
     }
+
+
+
+    public function checkBarcode(Request $request)
+    {
+        // Verifica si hay algún producto con ese código de barras (que no esté vacío)
+        $existe = false;
+        if ($request->codigo != '') {
+            $existe = Producto::where('codigo_barras', $request->codigo)->exists();
+        }
+        
+        return response()->json(['existe' => $existe]);
+    }   
     
 }

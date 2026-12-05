@@ -13,7 +13,9 @@ class Compra extends Model
         'proveedor_id',
         'user_id',
         'total',
-        'metodo_pago'
+        'metodo_pago',
+        'fecha_compra',
+        'nro_comprobante'
     ];
     
     public function proveedor()
