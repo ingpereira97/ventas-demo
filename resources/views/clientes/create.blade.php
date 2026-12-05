@@ -35,7 +35,7 @@
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> Guardar
                 </button>
-                <a href="{{ route('productos.index') }}" class="btn btn-secondary">
+                <a href="{{ route('clientes.index') }}" class="btn btn-secondary">
                     <i class="fa-solid fa-x"></i>Cancelar
                 </a>
                 

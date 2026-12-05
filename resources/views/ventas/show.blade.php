@@ -35,9 +35,22 @@
                         <h3 style="text-align:center; font-size:20px; font-weight:bold;">Pa'i Perez casi Tte. Gutierrez - Itauguá - Paraguay</h3>
                         <h3 style="text-align:center; font-size:20px; font-weight:bold;">Cel.: (0987) 485 836</h3>
 
+                        @php
+                            $metodoVentaRaw = strtolower(trim($venta->metodo_pago ?? $venta->forma_pago ?? $venta->tipo_pago ?? ''));
+                            if (str_contains($metodoVentaRaw, 'transf')) {
+                                $metodoVentaTexto = 'Transferencia';
+                            } elseif (str_contains($metodoVentaRaw, 'efect')) {
+                                $metodoVentaTexto = 'Efectivo';
+                            } else {
+                                $metodoVentaTexto = $metodoVentaRaw !== '' ? ucfirst($metodoVentaRaw) : 'Efectivo';
+                            }
+                        @endphp
+
                         <p style="font-size:20px; font-weight:bold;"><strong>Cliente:</strong> {{ $venta->cliente->nombre ?? 'Ocasional' }}</p>
                         <p style="font-size:20px; font-weight:bold;"><strong>Fecha:</strong> {{ $venta->created_at->format('d/m/Y H:i') }}</p>
                         <p style="font-size:20px; font-weight:bold;"><strong>Nro. Comprobante:</strong> {{ $venta->nro_comprobante }}</p>
+                        
+
                         @if($venta->estado === 'anulada')
                             <hr style="border-top: 2px solid red; margin: 5px 0;">
 
@@ -141,22 +154,29 @@
                             <hr style="border-top: 1px dashed #000; margin: 2px 0;">
 
                             <p style="text-align:center; font-weight:bold; font-size:20px;">
-                                    PAGOS REALIZADOS
+                                PAGOS REALIZADOS
                             </p>
 
-                                @forelse($venta->cobros as $cobro)
-                                    <div style="text-align:center; font-size:20px; font-weight:bold;">
-                                     
-                                        <hr style="border-top: 1px dashed #000; margin: 2px 0;">
+                            @foreach($venta->cobros as $cobro)
+                                @php
+                                    $metodoCobroRaw = strtolower(trim($cobro->metodo_pago ?? $cobro->forma_pago ?? $cobro->tipo_pago ?? $metodoVentaRaw));
+                                    if (str_contains($metodoCobroRaw, 'transf')) {
+                                        $metodoCobroTexto = 'Transferencia';
+                                    } elseif (str_contains($metodoCobroRaw, 'efect')) {
+                                        $metodoCobroTexto = 'Efectivo';
+                                    } else {
+                                        $metodoCobroTexto = $metodoCobroRaw !== '' ? ucfirst($metodoCobroRaw) : 'Efectivo';
+                                    }
+                                @endphp
+                                <div style="text-align:center; font-size:20px; font-weight:bold;">
+                                    <hr style="border-top: 1px dashed #000; margin: 2px 0;">
 
-                                        Fecha: {{ $cobro->created_at->format('d/m/Y H:i') }} <br>
-                                        Entregado: Gs {{ number_format($cobro->monto_pagado, 0, ',', '.') }} <br>
-                                        Vuelto: Gs {{ number_format($cobro->monto_pagado - $cobro->monto_aplicado, 0, ',', '.') }}
-
-                                    </div>
-                                @empty
-                                    <p class="text-muted">Sin pagos registrados</p>
-                                @endforelse
+                                    Fecha: {{ $cobro->created_at->format('d/m/Y H:i') }} <br>
+                                    Forma de pago: {{ $metodoCobroTexto }} <br>
+                                    Entregado: Gs {{ number_format($cobro->monto_pagado, 0, ',', '.') }} <br>
+                                    Vuelto: Gs {{ number_format($cobro->monto_pagado - $cobro->monto_aplicado, 0, ',', '.') }}
+                                </div>
+                            @endforeach
                         @endif
 
                         <hr style="text-align:center; border-top: 1px dashed #000; margin: 2px 0;">
@@ -200,7 +220,6 @@
                             </p>
                         @endif
                         <p style="text-align:center; font-size:22px;">--------------------------</p>
-                      
 
                     </div>
 
@@ -218,7 +237,7 @@
 
 <style>
 /* ==========================================
-   1. ESTILOS PARA LA PANTALLA (Navegador)
+1. ESTILOS PARA LA PANTALLA (Navegador)
    ========================================== */
 .ticket {
     font-family: 'Courier New', Courier, monospace;
@@ -236,7 +255,7 @@
 }
 
 /* ==========================================
-   2. ESTILOS EXCLUSIVOS DE IMPRESIÓN (Epson TM-U220)
+2. ESTILOS EXCLUSIVOS DE IMPRESIÓN (Epson TM-U220)
    ========================================== */
 @page {
     size: 76mm auto; /* Fuerza el tamaño de bobina de 76mm */
@@ -267,7 +286,7 @@
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
-        ont-family: Consolas, 'Lucida Console', Monaco, monospace !important;
+        font-family: Consolas, 'Lucida Console', Monaco, monospace !important;
         font-size: 12px !important;    /* Tamaño legible para agujas de matriz */
         line-height: 1.2 !important;
         color: #000 !important;

@@ -45,6 +45,8 @@ class CompraController extends Controller
         $request->validate([
             'proveedor_id' => 'required|exists:proveedores,id',
             'metodo_pago' => 'required|in:efectivo,transferencia,credito',
+            'fecha_compra' => 'required|date',
+            'nro_comprobante' => 'required|string|max:255',
             'productos' => 'required|array|min:1',
             'productos.*.producto_id' => 'required|exists:productos,id',
             'productos.*.cantidad' => 'required|integer|min:0.01',
@@ -76,7 +78,9 @@ class CompraController extends Controller
                 'proveedor_id' => $request->proveedor_id,
                 'user_id' => auth()->id(),
                 'total' => 0,
-                'metodo_pago' => $request->metodo_pago
+                'metodo_pago' => $request->metodo_pago,
+                'fecha_compra' => $request->fecha_compra,
+                'nro_comprobante' => $request->nro_comprobante
             ]);
 
             $total = 0;
